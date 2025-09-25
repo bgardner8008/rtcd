@@ -31,6 +31,7 @@ services:
       MM_PLUGINSETTINGS_ENABLEUPLOADS: "true"
       MM_PLUGINSETTINGS_AUTOMATICPREPACKAGEDPLUGINS: "true"
       MM_TEAMSETTINGS_ENABLEOPENSERVER: "true"
+      MM_PLUGINSETTINGS_PREPACKAGEDPLUGINS: '{"mattermost-ai": false, "com.mattermost.nps": false, "playbooks": false}'
       MM_ELASTICSEARCHSETTINGS_CONNECTIONURL: "true"
       MM_SQLSETTINGS_DATASOURCE: "postgres://mmuser:mostest@localhost:5432/mattermost_test?sslmode=disable&connect_timeout=10&binary_parameters=yes"
       MM_SQLSETTINGS_DRIVERNAME: "postgres"

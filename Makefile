@@ -329,19 +329,37 @@ endif
 start-mm: ## start MM server
 ifeq (${CI}, true)
 	@$(INFO) starting up MM server...
+ifeq ($(shell uname), Darwin)
+	docker compose -p mmserver -f ./build/test/docker-compose-mac.yaml up -d
+else
 	docker compose -p mmserver -f ./build/test/docker-compose.yaml up -d
+endif
 else
 	@$(INFO) skipping start-mm target, not on CI
 endif
+
+.PHONY: start-mm-mac
+start-mm-mac: ## start MM server for macOS development
+	@$(INFO) starting up MM server for macOS...
+	docker compose -p mmserver -f ./build/test/docker-compose-mac.yaml up -d
 
 .PHONY: stop-mm
 stop-mm: ## stop MM server
 ifeq (${CI}, true)
 	@$(INFO) stopping up MM server...
+ifeq ($(shell uname), Darwin)
+	docker compose -p mmserver -f ./build/test/docker-compose-mac.yaml down
+else
 	docker compose -p mmserver -f ./build/test/docker-compose.yaml down
+endif
 else
 	@$(INFO) skipping stop-mm target, not on CI
 endif
+
+.PHONY: stop-mm-mac
+stop-mm-mac: ## stop MM server for macOS development
+	@$(INFO) stopping MM server for macOS...
+	docker compose -p mmserver -f ./build/test/docker-compose-mac.yaml down
 
 .PHONY: go-test
 go-test: start-mm prepare-plugin ## to run tests
@@ -417,3 +435,40 @@ clean: ## to clean-up
 	@$(INFO) cleaning /${GO_OUT_BIN_DIR} folder...
 	$(AT)rm -rf ${GO_OUT_BIN_DIR} || ${FAIL}
 	@$(OK) cleaning /${GO_OUT_BIN_DIR} folder
+
+# macOS development targets (CI=false mode)
+.PHONY: dev-setup
+dev-setup: ## setup complete development test environment
+	@$(INFO) setting up development test environment...
+	$(AT)./scripts/run-tests.sh setup || ${FAIL}
+	@$(OK) development test environment ready
+
+.PHONY: dev-test
+dev-test: ## run tests in development mode
+	@$(INFO) running development tests...
+	$(AT)./scripts/run-tests.sh all || ${FAIL}
+	@$(OK) development tests
+
+.PHONY: dev-test-quick
+dev-test-quick: ## run quick tests (cached)
+	@$(INFO) running quick development tests...
+	$(AT)./scripts/run-tests.sh quick || ${FAIL}
+	@$(OK) quick development tests
+
+.PHONY: dev-server-start
+dev-server-start: ## start development server
+	@$(INFO) starting development server...
+	$(AT)./scripts/test-server.sh start || ${FAIL}
+	@$(OK) development server started
+
+.PHONY: dev-server-stop
+dev-server-stop: ## stop development server
+	@$(INFO) stopping development server...
+	$(AT)./scripts/test-server.sh stop || ${FAIL}
+	@$(OK) development server stopped
+
+.PHONY: dev-plugin-rebuild
+dev-plugin-rebuild: ## rebuild and install plugin
+	@$(INFO) rebuilding plugin...
+	$(AT)./scripts/manage-plugin.sh rebuild || ${FAIL}
+	@$(OK) plugin rebuilt
